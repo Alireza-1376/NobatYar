@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const cookieParser = require("cookie-parser");
 const authRoute = require("./routes/auth.route");
+const adminRoute = require("./routes/admin.route");
 
 dotenv.config()
 
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use("/auth", authRoute);
+app.use("/admin", adminRoute);
 
 mongoose.connect("mongodb://127.0.0.1:27017/NobatYar").then(() => {
     app.listen(8080, () => {

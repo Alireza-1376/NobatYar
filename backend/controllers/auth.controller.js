@@ -1,5 +1,5 @@
 const { validationResult } = require("express-validator");
-const User = require("../models/users");
+const User = require("../models/auth");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
@@ -262,7 +262,6 @@ const getUser = async (req, res) => {
         });
     }
 };
-
 
 
 module.exports = {

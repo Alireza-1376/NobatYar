@@ -1,0 +1,76 @@
+const express = require("express")
+const { body } = require("express-validator")
+const adminController = require("../controllers/admin.controller");
+const authMiddleware = require("../middleware/auth.middleware");
+const adminMiddleware = require("../middleware/adminMiddleware");
+
+const adminRoute = express.Router();
+
+const specialtyValidator = [
+    body("name")
+        .trim()
+        .notEmpty()
+        .withMessage("نام تخصص الزامی است")
+        .isLength({ min: 2, max: 100 })
+        .withMessage("نام تخصص باید بین ۲ تا ۱۰۰ کاراکتر باشد"),
+
+    body("description")
+        .optional()
+        .isString()
+        .withMessage("توضیحات باید متن باشد")
+        .trim()
+        .isLength({ max: 500 })
+        .withMessage("توضیحات نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد")
+];
+
+adminRoute.post(
+    "/specialties",
+    authMiddleware,
+    adminMiddleware,
+    specialtyValidator,
+    adminController.createSpecialty
+);
+
+adminRoute.get(
+    "/specialties",
+    adminController.getAllSpecialties
+);
+
+adminRoute.put(
+    "/specialties/:id",
+    authMiddleware,
+    adminMiddleware,
+    specialtyValidator,
+    adminController.updateSpecialty
+);
+
+adminRoute.delete(
+    "/specialties/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.deleteSpecialty
+);
+
+adminRoute.get(
+    "/doctors",
+    authMiddleware,
+    adminMiddleware,
+    adminController.getAllDoctors
+);
+
+adminRoute.get(
+    "/doctors/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.getDoctorById
+);
+
+adminRoute.put(
+    "/doctors/:id/cooperation-status",
+    authMiddleware,
+    adminMiddleware,
+    adminController.updateDoctorCooperationStatus
+);
+
+
+module.exports = adminRoute;
