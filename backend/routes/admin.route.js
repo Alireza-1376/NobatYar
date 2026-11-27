@@ -23,6 +23,8 @@ const specialtyValidator = [
         .withMessage("توضیحات نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد")
 ];
 
+// Specialty
+
 adminRoute.post(
     "/specialties",
     authMiddleware,
@@ -34,6 +36,11 @@ adminRoute.post(
 adminRoute.get(
     "/specialties",
     adminController.getAllSpecialties
+);
+
+adminRoute.get(
+    "/specialty/:id",
+    adminController.getSpecialtyById
 );
 
 adminRoute.put(
@@ -50,6 +57,8 @@ adminRoute.delete(
     adminMiddleware,
     adminController.deleteSpecialty
 );
+
+// Doctors
 
 adminRoute.get(
     "/doctors",
@@ -72,5 +81,48 @@ adminRoute.put(
     adminController.updateDoctorCooperationStatus
 );
 
+adminRoute.delete(
+    "/doctors/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.deleteDoctor
+);
+
+// Users
+
+adminRoute.get(
+    "/users",
+    authMiddleware,
+    adminMiddleware,
+    adminController.getAllUsers
+);
+
+adminRoute.get(
+    "/users/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.getUserById
+);
+
+adminRoute.put(
+    "/users/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.updateUser
+);
+
+adminRoute.delete(
+    "/users/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.deleteUser
+);
+
+adminRoute.put(
+    "/users/:id/status",
+    authMiddleware,
+    adminMiddleware,
+    adminController.updateUserStatus
+);
 
 module.exports = adminRoute;

@@ -124,17 +124,45 @@ const deleteSpecialty = async (req, res) => {
     }
 };
 
+const getSpecialtyById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const specialty = await Specialty.findById(id);
+
+        if (!specialty) {
+            return res.status(404).json({
+                message: "تخصص مورد نظر پیدا نشد"
+            });
+        }
+
+        return res.status(200).json({
+            message: "اطلاعات تخصص با موفقیت دریافت شد",
+            specialty
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+
 
 // Doctors
 
 const getAllDoctors = async (req, res) => {
     try {
         const doctors = await User.find({
-            $or: [
-                { cooperationStatus: "pending" },
-                { cooperationStatus: "approved" },
-                { cooperationStatus: "rejected" }
-            ]
+            cooperationStatus: {
+                $in: [
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "revoked"
+                ]
+            }
         })
             .select("-password")
             .sort({ createdAt: -1 });
@@ -261,6 +289,238 @@ const updateDoctorCooperationStatus = async (req, res) => {
     }
 };
 
+const deleteDoctor = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const doctor = await User.findOne({
+            _id: id,
+            cooperationStatus: {
+                $in: [
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "revoked"
+                ]
+            }
+        });
+
+        if (!doctor) {
+            return res.status(404).json({
+                message: "پزشک مورد نظر پیدا نشد"
+            });
+        }
+
+        await User.findByIdAndDelete(id);
+
+        return res.status(200).json({
+            message: "پزشک با موفقیت حذف شد"
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+// Users
+
+const getAllUsers = async (req, res) => {
+    try {
+        const page = Number(req.query.page) || 1;
+        const limit = 10;
+        const skip = (page - 1) * limit;
+        const search = req.query.search?.trim();
+        const role = req.query.role;
+
+        const filter = {};
+
+        if (search) {
+            filter.$or = [
+                { firstName: { $regex: search, $options: "i" } },
+                { lastName: { $regex: search, $options: "i" } },
+                { phone: { $regex: search, $options: "i" } },
+            ];
+        }
+
+        if (role && ["patient", "doctor", "admin"].includes(role)) {
+            filter.role = role;
+        } else if (role) {
+            return res.status(400).json({
+                message: "نقش کاربر معتبر نیست"
+            });
+        }
+
+        const users = await User.find(filter)
+            .select("-password")
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+
+        const totalUsers = await User.countDocuments(filter);
+
+        return res.status(200).json({
+            message: "لیست کاربران با موفقیت دریافت شد",
+            users,
+            pagination: {
+                totalUsers,
+                currentPage: page,
+                totalPages: Math.ceil(totalUsers / limit),
+                limit
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+const getUserById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const user = await User.findById(id).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                message: "کاربر پیدا نشد"
+            });
+        }
+
+        return res.status(200).json({
+            message: "اطلاعات کاربر دریافت شد",
+            user
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+const updateUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { firstName, lastName, email, phone } = req.body;
+
+        const user = await User.findById(id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "کاربر مورد نظر پیدا نشد"
+            });
+        }
+
+        if (firstName !== undefined && firstName !== "") {
+            user.firstName = firstName.trim();
+        }
+
+        if (lastName !== undefined && lastName !== "") {
+            user.lastName = lastName.trim();
+        }
+
+        if (email !== undefined && email !== "") {
+            user.email = email.trim();
+        }
+
+        if (phone !== undefined && phone !== "") {
+            user.phone = phone.trim();
+        }
+
+        await user.save();
+
+        return res.status(200).json({
+            message: "اطلاعات کاربر با موفقیت ویرایش شد",
+            user: {
+                _id: user._id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                phone: user.phone
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+const deleteUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const user = await User.findById(id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "کاربر مورد نظر پیدا نشد"
+            });
+        }
+
+        if (user.role === "admin") {
+            return res.status(403).json({
+                message: "امکان حذف حساب کاربری ادمین وجود ندارد"
+            });
+        }
+
+        await User.findByIdAndDelete(id);
+
+        return res.status(200).json({
+            message: "کاربر با موفقیت حذف شد"
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+const updateUserStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { isActive } = req.body;
+
+        if (typeof isActive !== "boolean") {
+            return res.status(400).json({
+                message: "وضعیت کاربر معتبر نیست"
+            });
+        }
+
+        const user = await User.findById(id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "کاربر پیدا نشد"
+            });
+        }
+
+        user.isActive = isActive;
+
+        await user.save();
+
+        return res.status(200).json({
+            message: "وضعیت کاربر با موفقیت تغییر کرد",
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
 
 
 module.exports = {
@@ -268,7 +528,14 @@ module.exports = {
     updateSpecialty,
     deleteSpecialty,
     getAllSpecialties,
+    getSpecialtyById,
     getAllDoctors,
     getDoctorById,
-    updateDoctorCooperationStatus
+    updateDoctorCooperationStatus,
+    deleteDoctor,
+    getAllUsers,
+    getUserById,
+    updateUser,
+    deleteUser,
+    updateUserStatus
 };
