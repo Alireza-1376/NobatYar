@@ -154,27 +154,73 @@ const getSpecialtyById = async (req, res) => {
 
 const getAllDoctors = async (req, res) => {
     try {
-        const doctors = await User.find({
+        const {
+            page = 1,
+            limit = 10,
+            search,
+            cooperationStatus,
+            isActive,
+            specialty,
+            city,
+            sort = "newest"
+        } = req.query;
+
+        const filter = {
             cooperationStatus: {
-                $in: [
-                    "pending",
-                    "approved",
-                    "rejected",
-                    "revoked"
-                ]
+                $in: ["pending", "approved", "rejected", "revoked"]
             }
-        })
-            .select("-password")
-            .sort({ createdAt: -1 });
+        };
+
+        if (search) {
+            filter.$or = [
+                { firstName: { $regex: search, $options: "i" } },
+                { lastName: { $regex: search, $options: "i" } },
+                { phone: { $regex: search, $options: "i" } },
+                { medicalSystemCode: { $regex: search, $options: "i" } }
+            ];
+        }
+
+        if (cooperationStatus) {
+            filter.cooperationStatus = cooperationStatus;
+        }
+
+        if (isActive !== undefined) {
+            filter.isActive = isActive === "true";
+        }
+
+        if (specialty) {
+            filter.specialty = { $regex: specialty, $options: "i" };
+        }
+
+        if (city) {
+            filter.city = { $regex: city, $options: "i" };
+        }
+
+        const skip = (page - 1) * limit;
+
+        const [doctors, totalDoctors] = await Promise.all([
+            User.find(filter)
+                .select("-password")
+                .sort({ createdAt: sort === "oldest" ? 1 : -1 })
+                .skip(skip)
+                .limit(Number(limit)),
+
+            User.countDocuments(filter)
+        ]);
 
         return res.status(200).json({
             message: "لیست پزشکان با موفقیت دریافت شد",
-            doctors
+            doctors,
+            pagination: {
+                totalDoctors,
+                currentPage: Number(page),
+                totalPages: Math.ceil(totalDoctors / limit),
+                limit: Number(limit)
+            }
         });
 
     } catch (error) {
-        console.error(error);
-
+        console.log(error);
         return res.status(500).json({
             message: "خطای داخلی سرور"
         });
@@ -503,6 +549,12 @@ const updateUserStatus = async (req, res) => {
         if (!user) {
             return res.status(404).json({
                 message: "کاربر پیدا نشد"
+            });
+        }
+
+        if (user.role === "admin") {
+            return res.status(403).json({
+                message: "امکان تغییر وضعیت حساب کاربری ادمین وجود ندارد"
             });
         }
 

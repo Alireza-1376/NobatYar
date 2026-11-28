@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 const cookieParser = require("cookie-parser");
 const authRoute = require("./routes/auth.route");
 const adminRoute = require("./routes/admin.route");
+const doctorScheduleRoute = require("./routes/doctorSchedule.route");
 
 dotenv.config()
 
@@ -14,6 +15,7 @@ app.use(cookieParser());
 
 app.use("/auth", authRoute);
 app.use("/admin", adminRoute);
+app.use("/doctors", doctorScheduleRoute);
 
 mongoose.connect("mongodb://127.0.0.1:27017/NobatYar").then(() => {
     app.listen(8080, () => {
