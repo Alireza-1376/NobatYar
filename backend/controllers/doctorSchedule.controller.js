@@ -10,11 +10,11 @@ const createSchedule = async (req, res) => {
                 message: errors.array()[0].msg
             });
         }
-        const { dayOfWeek, workingHours, appointmentDuration } = req.body;
+        const { date, workingHours, appointmentDuration } = req.body;
 
         const existingSchedule = await DoctorSchedule.findOne({
             doctor: req.user._id,
-            dayOfWeek
+            date
         });
 
         if (existingSchedule) {
@@ -25,7 +25,7 @@ const createSchedule = async (req, res) => {
 
         const schedule = await DoctorSchedule.create({
             doctor: req.user._id,
-            dayOfWeek,
+            date,
             workingHours,
             appointmentDuration
         });
@@ -71,11 +71,11 @@ const updateSchedule = async (req, res) => {
             });
         }
 
-        const { dayOfWeek, workingHours, appointmentDuration } = req.body;
+        const { date, workingHours, appointmentDuration } = req.body;
 
         const existingSchedule = await DoctorSchedule.findOne({
             doctor: req.user._id,
-            dayOfWeek,
+            date,
             _id: { $ne: req.params.id }
         });
 
@@ -91,7 +91,7 @@ const updateSchedule = async (req, res) => {
                 doctor: req.user._id
             },
             {
-                dayOfWeek,
+                date,
                 workingHours,
                 appointmentDuration
             },
@@ -119,7 +119,6 @@ const updateSchedule = async (req, res) => {
         });
     }
 };
-
 
 const deleteSchedule = async (req, res) => {
     try {

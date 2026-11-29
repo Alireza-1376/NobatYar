@@ -9,20 +9,12 @@ const authMiddleware = require("../middleware/auth.middleware");
 
 
 const scheduleValidator = [
-    body("dayOfWeek")
+    body("date")
         .trim()
         .notEmpty()
-        .withMessage("انتخاب روز هفته الزامی است")
-        .isIn([
-            "saturday",
-            "sunday",
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-        ])
-        .withMessage("روز هفته معتبر نیست"),
+        .withMessage("انتخاب تاریخ الزامی است")
+        .isISO8601()
+        .withMessage("فرمت ساعت شروع باید ISO 8601 باشد"),
 
     body("workingHours")
         .isArray({ min: 1 })

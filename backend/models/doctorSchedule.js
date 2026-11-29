@@ -9,17 +9,8 @@ const doctorScheduleSchema = new mongoose.Schema(
             required: true
         },
 
-        dayOfWeek: {
-            type: String,
-            enum: [
-                "saturday",
-                "sunday",
-                "monday",
-                "tuesday",
-                "wednesday",
-                "thursday",
-                "friday"
-            ],
+        date: {
+            type: Date,
             required: true
         },
 
