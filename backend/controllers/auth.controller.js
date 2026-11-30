@@ -99,7 +99,6 @@ const login = async (req, res) => {
             });
         }
 
-        // مقایسه رمز واردشده با رمز هش‌شده در دیتابیس
         const isPasswordCorrect = await bcrypt.compare(
             password,
             user.password
