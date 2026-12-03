@@ -7,10 +7,12 @@ import Login from "./components/auth/Login";
 import ForgotPassword from "./components/auth/ForgetPassword";
 import ResetPassword from "./components/auth/ResetPassword";
 import VerifyOTP from "./components/auth/VerifyOtp";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   return (
     <div className="font-vazir-regular">
+      <Toaster />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />

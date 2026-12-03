@@ -31,6 +31,7 @@ function Login() {
 
                     <div>
                         <Input
+                            type="text"
                             label="شماره موبایل یا ایمیل"
                             name="text"
                             placeholder="شماره موبایل یا ایمیل خود را وارد کنید"
@@ -39,6 +40,7 @@ function Login() {
 
                     <div>
                         <Input
+                            type="password"
                             label="رمز عبور"
                             name="password"
                             placeholder="رمز عبور خود را وارد کنید"
