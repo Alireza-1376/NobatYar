@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import OtpInput from "react-otp-input";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 function VerifyOTP() {
+    const location = useLocation();
+    console.log(location)
     const navigate = useNavigate();
     const [otp, setOtp] = useState("");
     const [timer, setTimer] = useState(120);

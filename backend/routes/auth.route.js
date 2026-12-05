@@ -1,5 +1,5 @@
-const express = require("express")
-const { body } = require("express-validator")
+const express = require("express");
+const { body } = require("express-validator");
 const authController = require("../controllers/auth.controller");
 const authMiddleware = require("../middleware/auth.middleware");
 
@@ -50,7 +50,7 @@ const registerValidation = [
 
             return true;
         }),
-]
+];
 
 const loginValidation = [
     body("identifier")
@@ -75,6 +75,51 @@ const loginValidation = [
         .bail()
         .isLength({ min: 8 })
         .withMessage("رمز عبور باید حداقل ۸ کاراکتر باشد"),
+];
+
+const forgetPasswordValidation = [
+    body("email")
+        .trim()
+        .notEmpty()
+        .withMessage("لطفا ایمیل خود را وارد کنید")
+        .isEmail()
+        .withMessage("ایمیل معتبر نیست")
+        .normalizeEmail()
+];
+
+const verifyResetCodeValidation = [
+    body("email")
+        .trim()
+        .notEmpty()
+        .withMessage("لطفا ایمیل خود را وارد کنید")
+        .isEmail()
+        .withMessage("ایمیل معتبر نیست")
+        .normalizeEmail(),
+
+    body("code")
+        .trim()
+        .notEmpty()
+        .withMessage("لطفا کد تأیید را وارد کنید")
+        .isLength({ min: 6, max: 6 })
+        .withMessage("کد تأیید باید ۶ رقم باشد")
+        .isNumeric()
+        .withMessage("کد تأیید باید فقط شامل اعداد باشد"),
+];
+
+const resetPasswordValidation = [
+    body("email")
+        .trim()
+        .notEmpty()
+        .withMessage("ایمیل الزامی است")
+        .isEmail()
+        .withMessage("ایمیل معتبر نیست")
+        .normalizeEmail(),
+
+    body("newPassword")
+        .notEmpty()
+        .withMessage("رمز عبور الزامی است")
+        .isLength({ min: 8 })
+        .withMessage("رمز عبور باید حداقل ۸ کاراکتر باشد")
 ];
 
 const doctorValidation = [
@@ -120,8 +165,11 @@ const doctorValidation = [
         .withMessage("بیوگرافی نباید بیشتر از ۱۰۰۰ کاراکتر باشد"),
 ];
 
-authRoute.post("/register", registerValidation, authController.register)
+authRoute.post("/register", registerValidation, authController.register);
 authRoute.post("/login", loginValidation, authController.login);
+authRoute.post("/forget-password", forgetPasswordValidation, authController.forgetPassword);
+authRoute.post("/verify-code", verifyResetCodeValidation, authController.verifyResetCode);
+authRoute.post("/reset-password", resetPasswordValidation, authController.resetPassword);
 authRoute.post("/logout", authController.logout);
 authRoute.post("/complete-profile", authMiddleware, doctorValidation, authController.completeDoctorProfile);
 authRoute.get("/get-user", authMiddleware, authController.getUser);

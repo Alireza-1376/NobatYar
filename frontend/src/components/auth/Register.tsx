@@ -4,10 +4,11 @@ import useRegister from "./useRegister";
 import * as Yup from 'yup';
 import type { RegisterType } from "../../types/auth";
 import Loading from "../../ui/Loading";
+import { Link, useNavigate } from "react-router-dom";
 
 function Register() {
     const { isPending, mutateAsync } = useRegister();
-
+    const navigate = useNavigate();
     const initialValues = {
         firstName: "",
         lastName: "",
@@ -52,6 +53,7 @@ function Register() {
     const onSubmit = async (values: RegisterType, { resetForm }: FormikHelpers<RegisterType>) => {
         try {
             await mutateAsync(values);
+            navigate("/login")
             resetForm();
         } catch (error) {
             console.log(error);
@@ -149,13 +151,9 @@ function Register() {
                     {/* Login Link */}
                     <p className="mt-7 text-center text-sm text-slate-500">
                         قبلاً ثبت نام کرده‌اید؟
-
-                        <a
-                            href="/login"
-                            className="mr-1 font-bold text-blue-600 transition-colors hover:text-blue-600"
-                        >
+                        <Link to="/login" className="mr-1 font-bold text-blue-600 transition-colors hover:text-blue-600">
                             ورود به حساب
-                        </a>
+                        </Link>
                     </p>
 
                     {/* Footer */}

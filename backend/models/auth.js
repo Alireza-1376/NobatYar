@@ -102,6 +102,21 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: true,
         },
+
+        resetPasswordCode: {
+            type: String,
+            default: null,
+        },
+
+        resetPasswordExpires: {
+            type: Date,
+            default: null,
+        },
+
+        resetPasswordVerified: {
+            type: Boolean,
+            default: false
+        }
     },
     {
         timestamps: true,

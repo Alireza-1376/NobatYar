@@ -2,6 +2,8 @@ const { validationResult } = require("express-validator");
 const User = require("../models/auth");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const sendEmail = require("../utils/sendEmail");
 
 const register = async (req, res) => {
     try {
@@ -156,6 +158,172 @@ const login = async (req, res) => {
     }
 };
 
+const forgetPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        console.log(email)
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                message: errors.array()[0].msg,
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                message: "کاربری با این ایمیل وجود ندارد"
+            });
+        }
+
+        const code = crypto.randomInt(100000, 1000000).toString();
+        const hashedCode = await bcrypt.hash(code, 12);
+        user.resetPasswordCode = hashedCode;
+        user.resetPasswordExpires = new Date(
+            Date.now() + 2 * 60 * 1000
+        );
+        user.resetPasswordVerified = false;
+        await user.save();
+
+        try {
+            await sendEmail(normalizedEmail, code);
+        } catch (emailError) {
+            user.resetPasswordCode = null;
+            user.resetPasswordExpires = null;
+            user.resetPasswordVerified = false;
+            await user.save();
+            throw emailError;
+        }
+        return res.status(200).json({
+            email: normalizedEmail,
+            expires : user.resetPasswordExpires ,
+            message: "کد بازیابی به ایمیل شما ارسال شد"
+        });
+
+    } catch (error) {
+        console.log("Forget Password Error:", error);
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+const verifyResetCode = async (req, res) => {
+    try {
+        const { email, code } = req.body;
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                message: errors.array()[0].msg,
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (!user || !user.resetPasswordCode) {
+            return res.status(400).json({
+                message: "کد تأیید نامعتبر است"
+            });
+        }
+
+        if (
+            !user.resetPasswordExpires ||
+            user.resetPasswordExpires.getTime() < Date.now()
+        ) {
+            return res.status(400).json({
+                message: "زمان اعتبار کد به پایان رسیده است"
+            });
+        }
+
+        const isCorrect = await bcrypt.compare(
+            String(code),
+            user.resetPasswordCode
+        );
+
+        if (!isCorrect) {
+            return res.status(400).json({
+                message: "کد وارد شده اشتباه است"
+            });
+        }
+
+        user.resetPasswordVerified = true;
+        await user.save();
+
+        return res.status(200).json({
+            message: "کد وارد شده تایید شد"
+        });
+
+    } catch (error) {
+        console.log("Verify Reset Code Error:", error);
+        return res.status(500).json({
+            message: "خطای داخلی سرور"
+        });
+    }
+};
+
+const resetPassword = async (req, res) => {
+    try {
+        const { email, newPassword } = req.body;
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                message: errors.array()[0].msg
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                message: "کاربری با این ایمیل پیدا نشد"
+            });
+        }
+
+        if (
+            !user.resetPasswordVerified ||
+            !user.resetPasswordExpires ||
+            user.resetPasswordExpires < Date.now()
+        ) {
+            return res.status(400).json({
+                message: "ابتدا باید کد تأیید معتبر وارد کنید"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+        user.password = hashedPassword;
+        user.resetPasswordVerified = false;
+        user.resetPasswordCode = null;
+        user.resetPasswordExpires = null;
+        await user.save();
+
+        return res.status(200).json({
+            message: "رمز عبور با موفقیت تغییر کرد"
+        });
+
+    } catch (error) {
+        console.error("Reset password error:", error);
+        return res.status(500).json({
+            message: "خطا در تغییر رمز عبور"
+        });
+    }
+};
+
 const logout = (req, res) => {
     try {
 
@@ -266,6 +434,9 @@ const getUser = async (req, res) => {
 module.exports = {
     register,
     login,
+    forgetPassword,
+    verifyResetCode,
+    resetPassword,
     logout,
     completeDoctorProfile,
     getUser
