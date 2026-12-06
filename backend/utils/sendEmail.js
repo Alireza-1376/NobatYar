@@ -35,8 +35,6 @@ const sendEmail = async (to, code) => {
         `,
     });
 
-    console.log("Email sent:", info.messageId);
-
     return info;
 };
 

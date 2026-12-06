@@ -40,7 +40,7 @@ const register = async (req, res) => {
                 });
             }
         }
-        console.log(normalizedEmail)
+    
         const hashedPassword = await bcrypt.hash(password, 12);
 
         const user = await User.create({
@@ -161,7 +161,6 @@ const login = async (req, res) => {
 const forgetPassword = async (req, res) => {
     try {
         const { email } = req.body;
-        console.log(email)
         const errors = validationResult(req);
 
         if (!errors.isEmpty()) {
@@ -179,6 +178,16 @@ const forgetPassword = async (req, res) => {
         if (!user) {
             return res.status(400).json({
                 message: "کاربری با این ایمیل وجود ندارد"
+            });
+        }
+
+        if (
+            user.resetPasswordCode &&
+            user.resetPasswordExpires > Date.now() &&
+            !user.resetPasswordVerified
+        ) {
+            return res.status(400).json({
+                message: "کد تأیید قبلی هنوز معتبر است"
             });
         }
 
@@ -202,7 +211,7 @@ const forgetPassword = async (req, res) => {
         }
         return res.status(200).json({
             email: normalizedEmail,
-            expires : user.resetPasswordExpires ,
+            expires: user.resetPasswordExpires,
             message: "کد بازیابی به ایمیل شما ارسال شد"
         });
 
@@ -274,7 +283,7 @@ const verifyResetCode = async (req, res) => {
 
 const resetPassword = async (req, res) => {
     try {
-        const { email, newPassword } = req.body;
+        const { email, password } = req.body;
         const errors = validationResult(req);
 
         if (!errors.isEmpty()) {
@@ -304,7 +313,7 @@ const resetPassword = async (req, res) => {
             });
         }
 
-        const hashedPassword = await bcrypt.hash(newPassword, 12);
+        const hashedPassword = await bcrypt.hash(password, 12);
 
         user.password = hashedPassword;
         user.resetPasswordVerified = false;

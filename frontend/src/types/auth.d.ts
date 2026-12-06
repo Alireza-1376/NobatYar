@@ -15,3 +15,13 @@ export type LoginType = {
 export type ForgotPasswordType = {
     email: string
 }
+
+export type VerifyResetCodeType = {
+    email: string
+    code: string
+}
+
+export type ResetPasswordType = {
+    password: string,
+    confirmPassword: string
+}

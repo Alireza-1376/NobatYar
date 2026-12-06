@@ -1,16 +1,23 @@
 import { useState, useEffect } from "react";
 import OtpInput from "react-otp-input";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import useForgetPassword from "./useForgetPassword";
+import useVerifyResetCode from "./useVerifyResetCode";
+import Loading from "../../ui/Loading";
 
 function VerifyOTP() {
-    const location = useLocation();
-    console.log(location)
     const navigate = useNavigate();
+    const location = useLocation();
+    const { mutateAsync } = useForgetPassword();
+    const { isPending, verifyCode } = useVerifyResetCode();
     const [otp, setOtp] = useState("");
-    const [timer, setTimer] = useState(120);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    const [timer, setTimer] = useState<number>(0);
+
+    useEffect(() => {
+        const expires = localStorage.getItem("otpExpires") || location.state.expires;
+        const time = Math.floor((new Date(expires).getTime() - Date.now()) / 1000)
+        setTimer(time);
+    }, []);
 
     // Countdown Timer
     useEffect(() => {
@@ -33,22 +40,38 @@ function VerifyOTP() {
         ).padStart(2, "0")}`;
     };
 
+    const handleSend = async () => {
+        const values = {
+            email: location.state.email,
+            code: otp
+        }
+        await verifyCode(values, {
+            onSuccess: () => {
+                localStorage.removeItem("otpExpires")
+                navigate("/reset-password", { replace: true, state: { email: location.state.email } })
+            }
+        })
+    }
 
     // Resend OTP
     const handleResend = async () => {
-        try {
-            setError("");
-            setSuccess("");
-
-            // اتصال به API ارسال مجدد کد در این قسمت
-
-            setOtp("");
-            setTimer(120);
-            setSuccess("کد تأیید جدید برای شما ارسال شد");
-
-        } catch (err) {
-            setError("ارسال مجدد کد با مشکل مواجه شد");
+        const values = {
+            email: location.state.email
         }
+        await mutateAsync(values, {
+            onSuccess: (data) => {
+                const expires = data.data.expires;
+
+                localStorage.setItem("otpExpires", expires);
+
+                const time = Math.floor(
+                    (new Date(expires).getTime() - Date.now()) / 1000
+                );
+
+                setTimer(time);
+                setOtp("");
+            }
+        })
     };
 
     return (
@@ -73,7 +96,6 @@ function VerifyOTP() {
                             value={otp}
                             onChange={(value) => {
                                 setOtp(value);
-                                setError("");
                             }}
                             numInputs={6}
                             shouldAutoFocus
@@ -127,17 +149,19 @@ function VerifyOTP() {
 
                     {/* Submit */}
                     <button
-                        type="submit"
-                        disabled={loading || otp.length !== 6 || timer === 0}
-                        className="w-full rounded-xl bg-linear-to-l from-blue-500 to-blue-400 py-3.5 font-bold text-white shadow-lg shadow-blue-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-800 hover:to-blue-600 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                        onClick={() => { handleSend() }}
+                        type="button"
+                        disabled={otp.length !== 6 || timer === 0}
+                        className="w-full cursor-pointer rounded-xl bg-linear-to-l from-blue-500 to-blue-400 py-3.5 font-bold text-white shadow-lg shadow-blue-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-800 hover:to-blue-600 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                     >
-                        {loading ? "در حال بررسی..." : "تأیید کد"}
+                        {isPending ? <div className="flex items-center justify-center"><Loading size="20" /></div> : "تأیید کد"}
+
                     </button>
 
                 </form>
 
                 {/* Resend OTP */}
-                <div className="mt-7 text-center">
+                <div className="mt-7 text-center flex items-center gap-2 justify-center">
 
                     <p className="text-sm text-slate-500">
                         کد را دریافت نکرده‌اید؟
@@ -147,7 +171,7 @@ function VerifyOTP() {
                         type="button"
                         onClick={handleResend}
                         disabled={timer > 0}
-                        className="mt-2 text-sm font-bold text-blue-600 transition-colors hover:text-blue-800 disabled:cursor-not-allowed disabled:text-slate-400"
+                        className=" cursor-pointer text-sm font-bold text-blue-600 transition-colors hover:text-blue-800 disabled:cursor-not-allowed disabled:text-slate-400"
                     >
                         ارسال مجدد کد تأیید
                     </button>
@@ -155,7 +179,7 @@ function VerifyOTP() {
                 </div>
 
                 {/* Back to Login */}
-                <p className="mt-7 flex justify-center gap-1 text-center text-sm text-slate-500">
+                <div className="mt-7 flex justify-center gap-1 text-sm text-slate-500">
                     <p>بازگشت به</p>
                     <Link
                         to="/login"
@@ -163,7 +187,7 @@ function VerifyOTP() {
                     >
                         ورود به حساب
                     </Link>
-                </p>
+                </div>
 
             </div>
         </div>

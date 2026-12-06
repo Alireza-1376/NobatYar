@@ -115,11 +115,21 @@ const resetPasswordValidation = [
         .withMessage("ایمیل معتبر نیست")
         .normalizeEmail(),
 
-    body("newPassword")
+    body("password")
         .notEmpty()
         .withMessage("رمز عبور الزامی است")
         .isLength({ min: 8 })
-        .withMessage("رمز عبور باید حداقل ۸ کاراکتر باشد")
+        .withMessage("رمز عبور باید حداقل ۸ کاراکتر باشد"),
+    body("confirmPassword")
+        .notEmpty()
+        .withMessage("تکرار رمز عبور الزامی است")
+        .custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error("رمز عبور و تکرار آن یکسان نیستند");
+            }
+
+            return true;
+        }),
 ];
 
 const doctorValidation = [
