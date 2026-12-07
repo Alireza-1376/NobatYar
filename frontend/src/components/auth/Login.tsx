@@ -1,3 +1,4 @@
+
 import { Form, Formik, type FormikHelpers } from "formik";
 import Input from "../../ui/Input";
 import * as Yup from 'yup';
@@ -5,6 +6,7 @@ import type { LoginType } from "../../types/auth";
 import useLogin from "./useLogin";
 import { Link, useNavigate } from "react-router-dom";
 import Loading from "../../ui/Loading";
+import { FaArrowRight } from "react-icons/fa6";
 
 
 function Login() {
@@ -43,6 +45,7 @@ function Login() {
         resetForm()
         navigate("/")
     }
+    
     return (
         <Formik
             initialValues={initialValues}
@@ -51,6 +54,17 @@ function Login() {
         >
             <div dir="rtl" className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-50 via-slate-50 to-sky-100 px-4 py-10">
                 <div className="w-full max-w-md rounded-3xl border border-white bg-white/90 p-7 shadow-2xl shadow-blue-900/10 backdrop-blur-sm sm:p-9">
+
+                    {/* Back Button */}
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        className="mb-6 flex items-center gap-2 rounded-xl text-sm font-semibold text-slate-600 transition-all cursor-pointer"
+                    >
+                        <FaArrowRight />
+                        بازگشت
+                    </button>
+
                     {/* Header */}
                     <div className="mb-8 text-center">
                         <h1 className="text-2xl font-extrabold text-slate-800">

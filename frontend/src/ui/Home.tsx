@@ -1,7 +1,12 @@
+import Navbar from "../components/navbar/Navbar";
+
 function Home() {
   return (
-    <div>Home</div>
+    <div>
+      <Navbar />
+      
+    </div>
   )
 }
 
-export default Home ;
+export default Home;

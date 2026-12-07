@@ -4,7 +4,6 @@ const User = require("../models/auth");
 const authMiddleware =async (req, res, next) => {
     try {
         const token = req.cookies?.token;
-
         if (!token) {
             return res.status(401).json({
                 message: "لطفا ابتدا وارد حساب کاربری شوید",
