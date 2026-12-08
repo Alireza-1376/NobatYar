@@ -8,13 +8,22 @@ import ForgotPassword from "./components/auth/ForgetPassword";
 import ResetPassword from "./components/auth/ResetPassword";
 import VerifyOTP from "./components/auth/VerifyOtp";
 import { Toaster } from "react-hot-toast";
+import DoctorsPage from "./components/doctors/DoctorsPage";
+import HomePage from "./components/home/HomePage";
+import AboutPage from "./components/about/AboutPage";
+import ContactPage from "./components/contact/ContactPage";
 
 function App() {
   return (
     <div className="font-vazir-regular">
       <Toaster />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home />}>
+          <Route index element={<HomePage />} />
+          <Route path="doctor" element={<DoctorsPage />} />
+          <Route path="about-us" element={<AboutPage />} />
+          <Route path="contact-us" element={<ContactPage />} />
+        </Route>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/verify-otp" element={<VerifyOTP />} />

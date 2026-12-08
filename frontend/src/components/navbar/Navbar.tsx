@@ -9,28 +9,26 @@ import {
     FaGaugeHigh,
 } from "react-icons/fa6";
 import { FaUserCircle } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useUser from "../../hooks/useUser";
 import useLogout from "../../hooks/useLogout";
 
 const navItems = [
-    { title: "خانه", href: "#home" },
-    { title: "پزشکان", href: "#doctors" },
-    { title: "خدمات", href: "#services" },
-    { title: "نوبت‌دهی", href: "#appointment" },
-    { title: "درباره ما", href: "#about" },
-    { title: "تماس با ما", href: "#contact" },
+    { title: "خانه", href: "/" },
+    { title: "پزشکان", href: "/doctor" },
+    { title: "درباره ما", href: "/about-us" },
+    { title: "تماس با ما", href: "/contact-us" },
 ];
 
 const Navbar = () => {
     const { data } = useUser();
     const { mutateAsync } = useLogout()
     const user = data?.user;
-
+    const location = useLocation();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isDesktopDropdownOpen, setIsDesktopDropdownOpen] = useState(false);
     const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
-    const [activeItem, setActiveItem] = useState("خانه");
+    const [activeItem, setActiveItem] = useState(location.pathname.trim());
 
     const desktopDropdownRef = useRef<HTMLDivElement>(null);
     const mobileDropdownRef = useRef<HTMLDivElement>(null);
@@ -69,8 +67,8 @@ const Navbar = () => {
         return () => window.removeEventListener("resize", handleResize);
     }, []);
 
-    const handleNavigation = (title: string) => {
-        setActiveItem(title);
+    const handleNavigation = (href: string) => {
+        setActiveItem(href);
         setIsMobileMenuOpen(false);
         setIsMobileDropdownOpen(false);
         setIsDesktopDropdownOpen(false);
@@ -141,7 +139,7 @@ const Navbar = () => {
     );
 
     return (
-        <header dir="rtl" className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-xl">
+        <header dir="rtl" className="sticky top-0 z-50 w-full bg-white/90 shadow backdrop-blur-xl">
             <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-8">
 
                 <nav className="flex h-19.5 items-center justify-between">
@@ -156,10 +154,10 @@ const Navbar = () => {
                     <ul className="hidden h-full items-center gap-6 lg:flex xl:gap-9">
                         {navItems.map((item) => (
                             <li key={item.title} className="h-full">
-                                <a href={item.href} onClick={() => handleNavigation(item.title)} className={`relative flex h-full items-center text-sm font-semibold transition-colors duration-200 xl:text-[15px] ${activeItem === item.title ? "text-[#1769E8]" : "text-slate-700 hover:text-[#1769E8]"}`}>
+                                <Link to={item.href} onClick={() => handleNavigation(item.href)} className={`relative flex h-full items-center text-sm font-semibold transition-colors duration-200 xl:text-[15px] ${activeItem === item.href ? "text-[#1769E8]" : "text-slate-700 hover:text-[#1769E8]"}`}>
                                     {item.title}
-                                    {activeItem === item.title && <span className="absolute bottom-4 right-0 h-0.75 w-full rounded-t-full bg-[#1769E8]" />}
-                                </a>
+                                    {activeItem === item.href && <span className="absolute bottom-4 right-0 h-0.75 w-full rounded-t-full bg-[#1769E8]" />}
+                                </Link>
                             </li>
                         ))}
                     </ul>
@@ -185,9 +183,9 @@ const Navbar = () => {
                             <ul className="flex flex-col gap-1">
                                 {navItems.map((item) => (
                                     <li key={item.title}>
-                                        <a href={item.href} onClick={() => handleNavigation(item.title)} className={`block rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${activeItem === item.title ? "bg-blue-50 text-[#1769E8]" : "text-slate-700 hover:bg-blue-50 hover:text-[#1769E8]"}`}>
+                                        <Link to={item.href} onClick={() => handleNavigation(item.href)} className={`block rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${activeItem === item.href ? "bg-blue-50 text-[#1769E8]" : "text-slate-700 hover:bg-blue-50 hover:text-[#1769E8]"}`}>
                                             {item.title}
-                                        </a>
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
