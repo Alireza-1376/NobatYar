@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import "./index.css";
 import Home from "./ui/Home";
 import NotFound from "./ui/NotFound";
@@ -12,6 +12,9 @@ import DoctorsPage from "./components/doctors/DoctorsPage";
 import HomePage from "./components/home/HomePage";
 import AboutPage from "./components/about/AboutPage";
 import ContactPage from "./components/contact/ContactPage";
+import AdminLayout from "./ui/AdminLayout";
+import Dashboard from "./components/admin/Dashboard/Dashboard";
+import Specialties from "./components/admin/Specialties/Specialties";
 
 function App() {
   return (
@@ -23,6 +26,11 @@ function App() {
           <Route path="doctor" element={<DoctorsPage />} />
           <Route path="about-us" element={<AboutPage />} />
           <Route path="contact-us" element={<ContactPage />} />
+        </Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="specialities" element={<Specialties />} />
         </Route>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />

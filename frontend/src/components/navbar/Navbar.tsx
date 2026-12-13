@@ -6,12 +6,12 @@ import {
     FaXmark,
     FaChevronDown,
     FaRightFromBracket,
-    FaGaugeHigh,
 } from "react-icons/fa6";
 import { FaUserCircle } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import useUser from "../../hooks/useUser";
 import useLogout from "../../hooks/useLogout";
+import { IoMdSettings } from "react-icons/io";
 
 const navItems = [
     { title: "خانه", href: "/" },
@@ -98,7 +98,7 @@ const Navbar = () => {
 
                 {user?.role === "admin" && (
                     <Link to="/admin" onClick={closeMenu} className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#1769E8]">
-                        <FaGaugeHigh className="text-lg" />
+                        <IoMdSettings className="text-lg" />
                         پنل مدیریت
                     </Link>
                 )}
