@@ -15,6 +15,7 @@ import ContactPage from "./components/contact/ContactPage";
 import AdminLayout from "./ui/AdminLayout";
 import Dashboard from "./components/admin/Dashboard/Dashboard";
 import Specialties from "./components/admin/Specialties/Specialties";
+import Users from "./components/admin/Users/Users";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
           <Route index element={<Navigate to="dashboard" />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="specialities" element={<Specialties />} />
+          <Route path="users" element={<Users />} />
         </Route>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
