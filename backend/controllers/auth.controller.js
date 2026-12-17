@@ -376,7 +376,8 @@ const completeDoctorProfile = async (req, res) => {
             biography,
         } = req.body;
 
-        const user = await User.findById(req.user.userId);
+
+        const user = await User.findById(req.user._id);
 
         if (!user) {
             return res.status(404).json({

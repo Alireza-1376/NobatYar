@@ -23,6 +23,36 @@ const specialtyValidator = [
         .withMessage("توضیحات نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد")
 ];
 
+const updateUserValidation = [
+    body("firstName")
+        .trim()
+        .notEmpty()
+        .withMessage("نام الزامی است")
+        .isLength({ min: 2, max: 50 })
+        .withMessage("نام باید بین ۲ تا ۵۰ کاراکتر باشد"),
+
+    body("lastName")
+        .trim()
+        .notEmpty()
+        .withMessage("نام خانوادگی الزامی است")
+        .isLength({ min: 2, max: 50 })
+        .withMessage("نام خانوادگی باید بین ۲ تا ۵۰ کاراکتر باشد"),
+
+    body("phone")
+        .trim()
+        .notEmpty()
+        .withMessage("شماره موبایل الزامی است")
+        .matches(/^09\d{9}$/)
+        .withMessage("شماره موبایل باید ۱۱ رقم و با 09 شروع شود"),
+
+    body("email")
+        .optional({ checkFalsy: true })
+        .trim()
+        .isEmail()
+        .withMessage("ایمیل معتبر نیست")
+        .normalizeEmail()
+];
+
 // Specialty
 
 adminRoute.post(
@@ -108,6 +138,7 @@ adminRoute.put(
     "/users/:id",
     authMiddleware,
     adminMiddleware,
+    updateUserValidation,
     adminController.updateUser
 );
 

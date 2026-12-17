@@ -9,6 +9,9 @@ import {
 import type { User } from "../../../types/auth";
 import { GrView } from "react-icons/gr";
 import { TfiExchangeVertical } from "react-icons/tfi";
+import { useState } from "react";
+import UserDetailsModal from "./UserDetailModal";
+import UserStatusModal from "./UserStatusModal";
 
 interface Props {
     users: User[];
@@ -33,6 +36,9 @@ const cooperationLabels: Record<User["cooperationStatus"], string> = {
 };
 
 function UserList({ users, search, onEdit, onDelete }: Props) {
+    const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [statusUser, setStatusUser] = useState<User | null>(null);
+
     const getRoleStyle = (role: User["role"]) => {
         switch (role) {
             case "admin":
@@ -150,9 +156,9 @@ function UserList({ users, search, onEdit, onDelete }: Props) {
                                 <td className="px-4 py-4">
                                     <div className="flex justify-center gap-2">
                                         <button
-                                            onClick={() => onEdit(item)}
-                                            title="مشاهده اطلاعات"
-                                            aria-label="مشاهده اطلاعات"
+                                            onClick={() => setSelectedUser(item)}
+                                            title="مشاهده جزئیات"
+                                            aria-label="مشاهده جزئیات"
                                             className={`${actionButtonClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}
                                         >
                                             <GrView size={17} />
@@ -168,7 +174,7 @@ function UserList({ users, search, onEdit, onDelete }: Props) {
                                         </button>
 
                                         <button
-                                            onClick={() => onEdit(item)}
+                                            onClick={() => setStatusUser(item)}
                                             title="تغییر وضعیت کاربر"
                                             aria-label="تغییر وضعیت کاربر"
                                             className={`${actionButtonClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}
@@ -253,9 +259,9 @@ function UserList({ users, search, onEdit, onDelete }: Props) {
                         {/* Mobile Actions - Icon Only */}
                         <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
                             <button
-                                onClick={() => onEdit(item)}
-                                title="مشاهده اطلاعات"
-                                aria-label="مشاهده اطلاعات"
+                                onClick={() => setSelectedUser(item)}
+                                title="مشاهده جزئیات"
+                                aria-label="مشاهده جزئیات"
                                 className={`${actionButtonClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}
                             >
                                 <GrView size={17} />
@@ -271,7 +277,7 @@ function UserList({ users, search, onEdit, onDelete }: Props) {
                             </button>
 
                             <button
-                                onClick={() => onEdit(item)}
+                                onClick={() => setStatusUser(item)}
                                 title="تغییر وضعیت کاربر"
                                 aria-label="تغییر وضعیت کاربر"
                                 className={`${actionButtonClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}
@@ -311,6 +317,17 @@ function UserList({ users, search, onEdit, onDelete }: Props) {
                     </p>
                 </div>
             )}
+
+
+            <UserDetailsModal
+                user={selectedUser}
+                onClose={() => setSelectedUser(null)}
+                onEdit={onEdit}
+            />
+            <UserStatusModal
+                user={statusUser}
+                onClose={() => setStatusUser(null)}
+            />
         </div>
     );
 }

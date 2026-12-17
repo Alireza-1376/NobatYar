@@ -1,4 +1,4 @@
-import { FiHome, FiX } from "react-icons/fi";
+import { FiHome, FiUserCheck, FiX } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { FiActivity } from "react-icons/fi";
 import { LuUsers } from "react-icons/lu";
@@ -14,7 +14,8 @@ function SideBar({ isSidebarOpen, setIsSidebarOpen }: SideBarType) {
     const menuItems = [
         { title: "داشبورد", icon: <FiHome />, href: "dashboard" },
         { title: "تخصص ها", icon: <FiActivity />, href: "specialities" },
-        { title: "کاربران", icon: <LuUsers />, href: "users" },
+        { title: "پزشکان", icon: <FiUserCheck />, href: "doctors" },
+        { title: "کاربران", icon: <LuUsers />, href: "users" }
     ];
 
     return (

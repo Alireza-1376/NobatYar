@@ -1,24 +1,26 @@
 import { FiTrash2 } from "react-icons/fi";
 import Loading from "../../../ui/Loading";
+import useDeleteUser from "./useDeleteUser";
 
 interface Props {
     isOpen: boolean;
     onClose: () => void;
     userId: string | null;
-    isPending: boolean;
 }
 
 function UserDeleteModal({
     isOpen,
     onClose,
     userId,
-    isPending,
 }: Props) {
+
+    const { isPending, mutateAsync } = useDeleteUser();
 
     if (!isOpen) return null;
 
     async function handleDelete() {
         if (userId) {
+            await mutateAsync({ id: userId })
             onClose();
         }
     }
@@ -57,7 +59,7 @@ function UserDeleteModal({
                     <button
                         onClick={handleDelete}
                         disabled={isPending}
-                        className="flex-1 cursor-pointer py-2.5 sm:py-3 text-xs sm:text-sm rounded-xl bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-60"
+                        className="flex-1 flex justify-center cursor-pointer py-2.5 sm:py-3 text-xs sm:text-sm rounded-xl bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-60"
                     >
                         {isPending ? (
                             <Loading size="20" />

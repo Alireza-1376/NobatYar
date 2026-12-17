@@ -1,30 +1,62 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FiFilter, FiSearch } from "react-icons/fi";
-
 import type { User } from "../../../types/auth";
-
 import UserList from "./UserList";
 import UserFormModal from "./UserFormModal";
 import UserDeleteModal from "./UserDeleteModal";
 import useGetUsers from "./useGetUsers";
+import PaginationBtns from "../../../ui/Pagination";
 
 type UserRoleFilter = "all" | "patient" | "doctor" | "admin";
 
 function Users() {
-    const [search, setSearch] = useState("");
-    const [role, setRole] = useState<UserRoleFilter>("all");
-
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [search, setSearch] = useState(searchParams.get("search") || "");
+    const [role, setRole] = useState<UserRoleFilter>(
+        (searchParams.get("role") as UserRoleFilter) || "all"
+    );
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [deleteId, setDeleteId] = useState<string | null>(null);
-
-    const { users } = useGetUsers();
+    const { users, pagination } = useGetUsers();
 
     const handleEdit = (user: User) => {
         setEditingUser(user);
         setIsModalOpen(true);
     };
+
+    const handleRoleChange = (value: UserRoleFilter) => {
+        setRole(value);
+
+        const newParams = new URLSearchParams(searchParams);
+        if (value === "all") {
+            newParams.delete("role");
+        } else {
+            newParams.set("role", value);
+        }
+        newParams.set("page", "1");
+        setSearchParams(newParams);
+    };
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            const newParams = new URLSearchParams(searchParams);
+
+            if (search.trim()) {
+                newParams.set("search", search.trim());
+            } else {
+                newParams.delete("search");
+            }
+            newParams.set("page", "1");
+
+            if (newParams.toString() !== searchParams.toString()) {
+                setSearchParams(newParams);
+            }
+        }, 2000);
+
+        return () => window.clearTimeout(timer);
+    }, [search, searchParams, setSearchParams]);
 
     return (
         <div dir="rtl" className="space-y-4 sm:space-y-6">
@@ -65,7 +97,7 @@ function Users() {
 
                         <select
                             value={role}
-                            onChange={(e) => setRole(e.target.value as UserRoleFilter)}
+                            onChange={(e) => handleRoleChange(e.target.value as UserRoleFilter)}
                             className="w-full appearance-none pr-10 pl-3 py-3 text-sm bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 cursor-pointer transition"
                         >
                             <option value="all">همه کاربران</option>
@@ -87,6 +119,13 @@ function Users() {
                 onDelete={setDeleteId}
             />
 
+            {pagination && users.length > 0 && pagination.totalPages > 1 && (
+                <PaginationBtns
+                    currentPage={pagination.currentPage}
+                    lastPage={pagination.totalPages}
+                />
+            )}
+
             {/* Add / Edit Modal */}
             <UserFormModal
                 isOpen={isModalOpen}
@@ -103,7 +142,6 @@ function Users() {
                 isOpen={deleteId !== null}
                 onClose={() => setDeleteId(null)}
                 userId={deleteId}
-                isPending={false}
             />
 
         </div>

@@ -10,8 +10,9 @@ function useGetUsers() {
         queryKey: ["admin-users", params]
     })
     const users = data?.data.users || []
+    const pagination = data?.data.pagination
 
-    return { isLoading, users }
+    return { isLoading, users, pagination }
 }
 
 export default useGetUsers;
