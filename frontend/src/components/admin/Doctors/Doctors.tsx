@@ -1,7 +1,12 @@
-import { FiFilter, FiPhone, FiSearch, FiUser } from "react-icons/fi";
+import { FiFilter, FiPhone, FiSearch, FiTrash2, FiUser } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import type { User } from "../../../types/auth";
 import useGetDoctors from "./useGetDoctors";
+import { TfiExchangeVertical } from "react-icons/tfi";
+import DoctorModalStatus from "./DoctorModalStatus";
+import { useState } from "react";
+import PaginationBtns from "../../../ui/Pagination";
+import DoctorDeleteModal from "./DoctorDeleteModal";
 
 const cooperationLabels: Record<User["cooperationStatus"], string> = {
     not_requested: "درخواستی ندارد",
@@ -13,6 +18,8 @@ const cooperationLabels: Record<User["cooperationStatus"], string> = {
 
 function Doctors() {
     const [searchParams, setSearchParams] = useSearchParams();
+    const [statusDoctor, setStatusDoctor] = useState<User | null>(null);
+    const [deleteId, setDeleteId] = useState<string | null>(null);
     const { doctors, pagination } = useGetDoctors();
 
     const updateFilter = (key: string, value: string) => {
@@ -44,6 +51,12 @@ function Doctors() {
         }
     };
 
+    const onChangeStatus = (doctor: User) => {
+        setStatusDoctor(doctor)
+    }
+
+
+    const actionButtonClass = "w-9 h-9 flex items-center justify-center cursor-pointer rounded-lg transition";
     const filterClass = "w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-blue-500";
 
     return (
@@ -137,92 +150,130 @@ function Doctors() {
             </section>
 
             {doctors.length > 0 ? (
-            <>
-                <div className="hidden overflow-x-auto md:block">
-                    <table className="w-full text-right">
-                        <thead className="bg-gray-50 text-xs text-gray-500 sm:text-sm">
-                            <tr>
-                                <th className="px-4 py-4 text-center font-medium">پزشک</th>
-                                <th className="px-4 py-4 text-center font-medium">شماره تماس</th>
-                                <th className="px-4 py-4 text-center font-medium">تخصص</th>
-                                <th className="px-4 py-4 text-center font-medium">شهر</th>
-                                <th className="px-4 py-4 text-center font-medium">کد نظام پزشکی</th>
-                                <th className="px-4 py-4 text-center font-medium">وضعیت همکاری</th>
-                                <th className="px-4 py-4 text-center font-medium">وضعیت حساب</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                            {doctors.map((doctor) => (
-                                <tr key={doctor._id} className="hover:bg-gray-50">
-                                    <td className="px-4 py-4 text-center text-sm font-medium text-gray-700">
-                                        {doctor.firstName} {doctor.lastName}
-                                    </td>
-                                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                                        {doctor.phone}
-                                    </td>
-                                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                                        {doctor.specialty || "ثبت نشده"}
-                                    </td>
-                                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                                        {doctor.city || "ثبت نشده"}
-                                    </td>
-                                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                                        {doctor.medicalSystemCode || "ثبت نشده"}
-                                    </td>
-                                    <td className="px-4 py-4 text-center">
-                                        <span className={`rounded-lg px-3 py-1.5 text-xs font-medium ${getStatusClass(doctor.cooperationStatus)}`}>
+                <>
+                    <div className="hidden overflow-x-auto md:block">
+                        <table className="w-full text-right ">
+                            <thead className="bg-gray-200/60 text-xs text-gray-500 sm:text-sm">
+                                <tr>
+                                    <th className="px-4 py-4 text-center font-medium">پزشک</th>
+                                    <th className="px-4 py-4 text-center font-medium">شماره تماس</th>
+                                    <th className="px-4 py-4 text-center font-medium">تخصص</th>
+                                    <th className="px-4 py-4 text-center font-medium">شهر</th>
+                                    <th className="px-4 py-4 text-center font-medium">کد نظام پزشکی</th>
+                                    <th className="px-4 py-4 text-center font-medium">وضعیت همکاری</th>
+                                    <th className="px-4 py-4 text-center font-medium">وضعیت حساب</th>
+                                    <th className="px-4 py-4 text-center font-medium">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {doctors.map((doctor) => (
+                                    <tr key={doctor._id} className="hover:bg-gray-100/60 bg-gray-50">
+                                        <td className="px-4 py-4 text-center text-sm font-medium text-gray-700">
+                                            {doctor.firstName} {doctor.lastName}
+                                        </td>
+                                        <td className="px-4 py-4 text-center text-sm text-gray-600">
+                                            {doctor.phone}
+                                        </td>
+                                        <td className="px-4 py-4 text-center text-sm text-gray-600">
+                                            {doctor.specialty || "ثبت نشده"}
+                                        </td>
+                                        <td className="px-4 py-4 text-center text-sm text-gray-600">
+                                            {doctor.city || "ثبت نشده"}
+                                        </td>
+                                        <td className="px-4 py-4 text-center text-sm text-gray-600">
+                                            {doctor.medicalSystemCode || "ثبت نشده"}
+                                        </td>
+                                        <td className="px-4 py-4 text-center">
+                                            <span className={`rounded-lg px-3 py-1.5 text-xs font-medium ${getStatusClass(doctor.cooperationStatus)}`}>
+                                                {cooperationLabels[doctor.cooperationStatus]}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-4 text-center">
+                                            <span className={`rounded-lg px-3 py-1.5 text-xs font-medium ${doctor.isActive ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
+                                                {doctor.isActive ? "فعال" : "غیرفعال"}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-4 text-center flex items-center gap-2 justify-center">
+                                            <button
+                                                onClick={() => onChangeStatus(doctor)}
+                                                title="تغییر وضعیت"
+                                                aria-label="تغییر وضعیت"
+                                                className={`${actionButtonClass} text-yellow-600 bg-red-50 hover:bg-yellow-100`}
+                                            >
+                                                <TfiExchangeVertical size={17} />
+                                            </button>
+                                            <button
+                                                onClick={() => setDeleteId(doctor._id)}
+                                                title="حذف"
+                                                aria-label="حذف"
+                                                className={`${actionButtonClass} text-red-600 bg-red-50 hover:bg-red-100`}
+                                            >
+                                                <FiTrash2 size={17} />
+                                            </button>
+                                        </td>
+
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="divide-y divide-gray-100 md:hidden">
+                        {doctors.map((doctor) => (
+                            <article key={doctor._id} className="space-y-3 p-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                                        <FiUser size={19} />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="text-sm font-semibold text-gray-800">
+                                            {doctor.firstName} {doctor.lastName}
+                                        </h3>
+                                        <p className="mt-1 text-xs text-gray-400">
+                                            {doctor.specialty || "تخصص ثبت نشده"}
+                                        </p>
+                                    </div>
+                                    <span className={`rounded-lg px-2.5 py-1 text-[10px] ${doctor.isActive ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
+                                        {doctor.isActive ? "فعال" : "غیرفعال"}
+                                    </span>
+                                </div>
+
+                                <div className="space-y-2 text-xs text-gray-500">
+                                    <p className="flex items-center gap-2">
+                                        <FiPhone size={14} />
+                                        <span dir="ltr">{doctor.phone}</span>
+                                    </p>
+                                    <p>شهر: {doctor.city || "ثبت نشده"}</p>
+                                    <p>کد نظام پزشکی: {doctor.medicalSystemCode || "ثبت نشده"}</p>
+                                    <p>
+                                        وضعیت همکاری:{" "}
+                                        <span className={`rounded-lg px-2 py-1 ${getStatusClass(doctor.cooperationStatus)}`}>
                                             {cooperationLabels[doctor.cooperationStatus]}
                                         </span>
-                                    </td>
-                                    <td className="px-4 py-4 text-center">
-                                        <span className={`rounded-lg px-3 py-1.5 text-xs font-medium ${doctor.isActive ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
-                                            {doctor.isActive ? "فعال" : "غیرفعال"}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div className="divide-y divide-gray-100 md:hidden">
-                    {doctors.map((doctor) => (
-                        <article key={doctor._id} className="space-y-3 p-4">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                                    <FiUser size={19} />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <h3 className="text-sm font-semibold text-gray-800">
-                                        {doctor.firstName} {doctor.lastName}
-                                    </h3>
-                                    <p className="mt-1 text-xs text-gray-400">
-                                        {doctor.specialty || "تخصص ثبت نشده"}
+                                    </p>
+                                    <p className="px-4 py-4 text-center flex items-center gap-2 justify-end">
+                                        <button
+                                            onClick={() => onChangeStatus(doctor)}
+                                            title="تغییر وضعیت"
+                                            aria-label="تغییر وضعیت"
+                                            className={`${actionButtonClass} text-yellow-600 bg-red-50 hover:bg-yellow-100`}
+                                        >
+                                            <TfiExchangeVertical size={17} />
+                                        </button>
+                                        <button
+                                            onClick={() => setDeleteId(doctor._id)}
+                                            title="حذف"
+                                            aria-label="حذف"
+                                            className={`${actionButtonClass} text-red-600 bg-red-50 hover:bg-red-100`}
+                                        >
+                                            <FiTrash2 size={17} />
+                                        </button>
                                     </p>
                                 </div>
-                                <span className={`rounded-lg px-2.5 py-1 text-[10px] ${doctor.isActive ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
-                                    {doctor.isActive ? "فعال" : "غیرفعال"}
-                                </span>
-                            </div>
-
-                            <div className="space-y-2 text-xs text-gray-500">
-                                <p className="flex items-center gap-2">
-                                    <FiPhone size={14} />
-                                    <span dir="ltr">{doctor.phone}</span>
-                                </p>
-                                <p>شهر: {doctor.city || "ثبت نشده"}</p>
-                                <p>کد نظام پزشکی: {doctor.medicalSystemCode || "ثبت نشده"}</p>
-                                <p>
-                                    وضعیت همکاری:{" "}
-                                    <span className={`rounded-lg px-2 py-1 ${getStatusClass(doctor.cooperationStatus)}`}>
-                                        {cooperationLabels[doctor.cooperationStatus]}
-                                    </span>
-                                </p>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-            </>
+                            </article>
+                        ))}
+                    </div>
+                </>
             ) : (
                 <div className="flex flex-col items-center rounded-2xl border border-gray-200 bg-white py-12 text-center">
                     <p className="text-sm font-semibold text-gray-600">پزشکی پیدا نشد.</p>
@@ -233,28 +284,24 @@ function Doctors() {
             )}
 
             {pagination && doctors.length > 0 && pagination.totalPages > 1 && (
-                <nav className="mt-6 flex items-center justify-center gap-3" aria-label="صفحه‌بندی پزشکان">
-                    <button
-                        type="button"
-                        onClick={() => updateFilter("page", String(pagination.currentPage - 1))}
-                        disabled={pagination.currentPage <= 1}
-                        className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        قبلی
-                    </button>
-                    <span className="text-sm text-gray-600">
-                        صفحه {pagination.currentPage} از {pagination.totalPages}
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => updateFilter("page", String(pagination.currentPage + 1))}
-                        disabled={pagination.currentPage >= pagination.totalPages}
-                        className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        بعدی
-                    </button>
-                </nav>
+                <PaginationBtns
+                    currentPage={pagination.currentPage}
+                    lastPage={pagination.totalPages}
+                />
             )}
+
+            <DoctorModalStatus
+                user={statusDoctor}
+                onClose={() => setStatusDoctor(null)}
+            />
+
+            <DoctorDeleteModal
+                isOpen={deleteId !== null}
+                onClose={() => setDeleteId(null)}
+                userId={deleteId}
+            />
+
+
         </div>
     );
 }

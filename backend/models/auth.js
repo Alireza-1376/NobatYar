@@ -87,7 +87,6 @@ const userSchema = new mongoose.Schema(
                 "pending",
                 "approved",
                 "rejected",
-                "revoked"
             ],
             default: "not_requested",
         },

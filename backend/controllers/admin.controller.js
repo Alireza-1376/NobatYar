@@ -269,9 +269,9 @@ const updateDoctorCooperationStatus = async (req, res) => {
         const { cooperationStatus, rejectionReason } = req.body;
 
         const validStatuses = [
+            "pending",
             "approved",
-            "rejected",
-            "revoked"
+            "rejected"
         ];
 
         if (!validStatuses.includes(cooperationStatus)) {
@@ -286,6 +286,12 @@ const updateDoctorCooperationStatus = async (req, res) => {
             return res.status(404).json({
                 message: "کاربر مورد نظر پیدا نشد"
             });
+        }
+
+        if (cooperationStatus === "pending") {
+            user.role = "patient";
+            user.cooperationStatus = "not_requested";
+            user.rejectionReason = null;
         }
 
         if (cooperationStatus === "approved") {
@@ -304,12 +310,6 @@ const updateDoctorCooperationStatus = async (req, res) => {
             user.role = "patient";
             user.cooperationStatus = "rejected";
             user.rejectionReason = rejectionReason.trim();
-        }
-
-        else if (cooperationStatus === "revoked") {
-            user.role = "patient";
-            user.cooperationStatus = "revoked";
-            user.rejectionReason = null;
         }
 
         await user.save();
@@ -338,14 +338,14 @@ const updateDoctorCooperationStatus = async (req, res) => {
 const deleteDoctor = async (req, res) => {
     try {
         const { id } = req.params;
+        console.log(id)
         const doctor = await User.findOne({
             _id: id,
             cooperationStatus: {
                 $in: [
                     "pending",
                     "approved",
-                    "rejected",
-                    "revoked"
+                    "rejected"
                 ]
             }
         });
@@ -356,15 +356,17 @@ const deleteDoctor = async (req, res) => {
             });
         }
 
-        await User.findByIdAndDelete(id);
+        doctor.role = "patient"
+        doctor.cooperationStatus = "not_requested"
+        doctor.rejectionReason = null
+        await doctor.save()
 
         return res.status(200).json({
-            message: "پزشک با موفقیت حذف شد"
+            message: "درخواست پزشک با موفقیت حذف شد "
         });
 
     } catch (error) {
         console.error(error);
-
         return res.status(500).json({
             message: "خطای داخلی سرور"
         });

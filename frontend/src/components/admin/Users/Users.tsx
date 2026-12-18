@@ -43,16 +43,20 @@ function Users() {
         const timer = window.setTimeout(() => {
             const newParams = new URLSearchParams(searchParams);
 
-            if (search.trim()) {
-                newParams.set("search", search.trim());
+            const currentSearch = newParams.get("search") || "";
+            const nextSearch = search.trim();
+
+            if (currentSearch === nextSearch) return;
+
+            if (nextSearch) {
+                newParams.set("search", nextSearch);
             } else {
                 newParams.delete("search");
             }
+
             newParams.set("page", "1");
 
-            if (newParams.toString() !== searchParams.toString()) {
-                setSearchParams(newParams);
-            }
+            setSearchParams(newParams);
         }, 2000);
 
         return () => window.clearTimeout(timer);

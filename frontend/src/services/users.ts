@@ -20,3 +20,11 @@ export function deleteUser({ id }: { id: string }) {
 export function updateUserStatus({ id, isActive }: { id: string; isActive: boolean }) {
     return http.put(`/admin/users/${id}/status`, { isActive: isActive });
 }
+
+export function updateDoctorStatus({ id, cooperationStatus, rejectionReason }: { id: string, cooperationStatus: string, rejectionReason?: string }) {
+    return http.put(`/admin/doctors/${id}/cooperation-status`, { cooperationStatus, rejectionReason })
+}
+
+export function deleteCooperation({ id }: { id: string }) {
+    return http.delete(`/admin/doctors/${id}`)
+}
