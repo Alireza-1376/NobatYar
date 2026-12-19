@@ -4,7 +4,7 @@ import type { User } from "../../../types/auth";
 import useGetDoctors from "./useGetDoctors";
 import { TfiExchangeVertical } from "react-icons/tfi";
 import DoctorModalStatus from "./DoctorModalStatus";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PaginationBtns from "../../../ui/Pagination";
 import DoctorDeleteModal from "./DoctorDeleteModal";
 
@@ -21,6 +21,43 @@ function Doctors() {
     const [statusDoctor, setStatusDoctor] = useState<User | null>(null);
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const { doctors, pagination } = useGetDoctors();
+    const [search, setSearch] = useState(searchParams.get("search") || "");
+    const [specialty, setSpecialty] = useState(searchParams.get("specialty") || "");
+    const [city, setCity] = useState(searchParams.get("city") || "");
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            const newParams = new URLSearchParams(searchParams);
+
+            const nextSearch = search.trim();
+            const nextSpecialty = specialty.trim();
+            const nextCity = city.trim();
+
+
+
+            if (nextSearch) {
+                newParams.set("search", nextSearch);
+            } else {
+                newParams.delete("search");
+            }
+
+            if (nextSpecialty) {
+                newParams.set("specialty", nextSpecialty);
+            } else {
+                newParams.delete("specialty");
+            }
+
+            if (nextCity) {
+                newParams.set("city", nextCity);
+            } else {
+                newParams.delete("city");
+            }
+
+            setSearchParams(newParams);
+        }, 1000);
+
+        return () => window.clearTimeout(timer);
+    }, [search, specialty, city]);
 
     const updateFilter = (key: string, value: string) => {
         const nextParams = new URLSearchParams(searchParams);
@@ -77,24 +114,24 @@ function Doctors() {
                     <div className="relative">
                         <FiSearch className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input
-                            value={searchParams.get("search") || ""}
-                            onChange={(event) => updateFilter("search", event.target.value)}
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
                             placeholder="نام، شماره تماس یا کد نظام پزشکی"
                             className={`${filterClass} pr-10`}
                         />
                     </div>
 
                     <input
-                        value={searchParams.get("specialty") || ""}
-                        onChange={(event) => updateFilter("specialty", event.target.value)}
+                        value={specialty}
+                        onChange={(event) => setSpecialty(event.target.value)}
                         placeholder="تخصص"
                         aria-label="فیلتر بر اساس تخصص"
                         className={filterClass}
                     />
 
                     <input
-                        value={searchParams.get("city") || ""}
-                        onChange={(event) => updateFilter("city", event.target.value)}
+                        value={city}
+                        onChange={(event) => setCity(event.target.value)}
                         placeholder="شهر"
                         aria-label="فیلتر بر اساس شهر"
                         className={filterClass}

@@ -17,6 +17,7 @@ import Dashboard from "./components/admin/Dashboard/Dashboard";
 import Specialties from "./components/admin/Specialties/Specialties";
 import Users from "./components/admin/Users/Users";
 import Doctors from "./components/admin/Doctors/Doctors";
+import Comments from "./components/admin/Comments/Comments";
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
           <Route path="specialities" element={<Specialties />} />
           <Route path="users" element={<Users />} />
           <Route path="doctors" element={<Doctors />} />
+          <Route path="comments" element={<Comments />} />
         </Route>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />

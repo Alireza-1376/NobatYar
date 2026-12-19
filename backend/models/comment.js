@@ -26,6 +26,10 @@ const commentSchema = new mongoose.Schema({
         ref: "Comment",
         default: null,
     },
+    isActive: {
+        type: Boolean,
+        default: false,
+    }
 },
     {
         timestamps: true,

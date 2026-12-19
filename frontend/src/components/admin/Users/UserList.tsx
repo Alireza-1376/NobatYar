@@ -67,8 +67,7 @@ function UserList({ users, search, onEdit, onDelete }: Props) {
         }
     };
 
-    const actionButtonClass =
-        "w-9 h-9 flex items-center justify-center cursor-pointer rounded-lg transition";
+    const actionButtonClass ="w-9 h-9 flex items-center justify-center cursor-pointer rounded-lg transition";
 
     return (
         <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">

@@ -2,6 +2,7 @@ import { FiHome, FiUserCheck, FiX } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { FiActivity } from "react-icons/fi";
 import { LuUsers } from "react-icons/lu";
+import { TfiCommentAlt } from "react-icons/tfi";
 
 type SideBarType = {
     isSidebarOpen: boolean,
@@ -15,7 +16,8 @@ function SideBar({ isSidebarOpen, setIsSidebarOpen }: SideBarType) {
         { title: "داشبورد", icon: <FiHome />, href: "dashboard" },
         { title: "تخصص ها", icon: <FiActivity />, href: "specialities" },
         { title: "پزشکان", icon: <FiUserCheck />, href: "doctors" },
-        { title: "کاربران", icon: <LuUsers />, href: "users" }
+        { title: "کاربران", icon: <LuUsers />, href: "users" },
+        { title: "نظرات", icon: <TfiCommentAlt />, href: "comments" }
     ];
 
     return (

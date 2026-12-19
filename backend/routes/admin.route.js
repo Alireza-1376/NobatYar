@@ -156,4 +156,8 @@ adminRoute.put(
     adminController.updateUserStatus
 );
 
+// Comments 
+
+adminRoute.get("/comments", authMiddleware, adminMiddleware, adminController.getAllComments)
+
 module.exports = adminRoute;
