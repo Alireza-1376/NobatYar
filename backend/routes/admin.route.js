@@ -158,6 +158,8 @@ adminRoute.put(
 
 // Comments 
 
-adminRoute.get("/comments", authMiddleware, adminMiddleware, adminController.getAllComments)
+adminRoute.get("/comments", authMiddleware, adminMiddleware, adminController.getAllComments);
+adminRoute.put("/comments/status/:id", authMiddleware, adminMiddleware, adminController.changeCommentStatus);
+adminRoute.delete("/comments/delete/:id", authMiddleware, adminMiddleware, adminController.deleteComment);
 
 module.exports = adminRoute;

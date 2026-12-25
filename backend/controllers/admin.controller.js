@@ -374,6 +374,7 @@ const deleteDoctor = async (req, res) => {
     }
 };
 
+
 // Users
 
 const getAllUsers = async (req, res) => {
@@ -609,6 +610,8 @@ const updateUserStatus = async (req, res) => {
     }
 };
 
+
+
 // Comments
 
 const getAllComments = async (req, res) => {
@@ -652,6 +655,62 @@ const getAllComments = async (req, res) => {
     }
 }
 
+const changeCommentStatus = async (req, res) => {
+    try {
+        const commentId = req.params.id;
+        const comment = await Comment.findById(commentId);
+
+        if (!comment) {
+            res.status(404).json({
+                message: "نظر یافت نشد"
+            })
+        }
+
+        comment.isActive = !comment.isActive;
+        await comment.save();
+
+        res.status(200).json({
+            message: "وضعیت با موفقیت تغییر یافت"
+        })
+
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({
+            message: "خطای سرور"
+        })
+    }
+}
+
+async function deleteComment(req, res) {
+    try {
+        const commentId = req.params.id;
+
+        const comment = await Comment.findById(commentId);
+
+        if (!comment) {
+            return res.status(404).json({
+                message: "نظر یافت نشد",
+            });
+        }
+
+        await Comment.deleteOne({ _id: commentId });
+
+        await Comment.deleteMany({
+            parent: commentId,
+        });
+
+        return res.status(200).json({
+            message: "نظر با موفقیت حذف شد",
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: "خطایی از سمت سرور رخ داده است",
+        });
+    }
+}
+
 module.exports = {
     createSpecialty,
     updateSpecialty,
@@ -667,5 +726,7 @@ module.exports = {
     updateUser,
     deleteUser,
     updateUserStatus,
-    getAllComments
+    getAllComments,
+    changeCommentStatus,
+    deleteComment
 };

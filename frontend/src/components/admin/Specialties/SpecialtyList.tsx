@@ -5,13 +5,14 @@ import {
     FiAlertCircle,
 } from "react-icons/fi";
 import type { Specialty } from "../../../types/specialty";
+import shortenText from "../../../utils/shortText";
 
 interface Props {
     specialties: Specialty[];
     search: string;
     onSearch: (value: string) => void;
     onEdit: (item: Specialty) => void;
-    onDelete: (id:string) => void;
+    onDelete: (id: string) => void;
 }
 
 function SpecialtyList({
@@ -50,7 +51,7 @@ function SpecialtyList({
                                 </td>
 
                                 <td className="px-6 py-4 text-center text-sm text-gray-500 max-w-md">
-                                    {item.description || "بدون توضیحات"}
+                                    {shortenText(item.description, 15) || "بدون توضیحات"}
                                 </td>
 
                                 <td className="px-6 py-4 text-center">

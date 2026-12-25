@@ -1,9 +1,10 @@
+import PaginationBtns from "../../../ui/Pagination";
 import CommentList from "./CommentList";
 import useGetAllComments from "./useGetAllComments";
 
 function Comments() {
-    const { comments } = useGetAllComments()
-
+    const { comments, pagination } = useGetAllComments()
+    console.log(pagination)
     return (
         <div dir="rtl" className="space-y-4 sm:space-y-6">
 
@@ -15,18 +16,14 @@ function Comments() {
             </div>
 
             {/* User List */}
-            <CommentList comments={comments}/>
+            <CommentList comments={comments} />
 
-            {/* {pagination && users.length > 0 && pagination.totalPages > 1 && (
+            {pagination && comments.length > 0 && pagination.totalPages > 1 && (
                 <PaginationBtns
                     currentPage={pagination.currentPage}
                     lastPage={pagination.totalPages}
                 />
-            )} */}
-
-
-
-
+            )}
 
         </div>
     )

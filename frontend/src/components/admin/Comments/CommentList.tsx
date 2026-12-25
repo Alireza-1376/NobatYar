@@ -1,13 +1,20 @@
 import { FiMessageSquare, FiTrash2 } from "react-icons/fi";
 import type { Comment } from "../../../types/comments";
 import { TfiExchangeVertical } from "react-icons/tfi";
+import CommentStatusModal from "./CommentStatusModal";
+import { useState } from "react";
+import CommentDeleteModal from "./CommentDeleteModal";
+import shortenText from "../../../utils/shortText";
 
 interface Props {
     comments: Comment[];
 }
 
 function CommentList({ comments }: Props) {
+    const [statusComment, setStatusComment] = useState<Comment | null>(null);
+    const [deleteComment, setDeleteComment] = useState<Comment | null>(null);
     const actionButtonClass = "w-9 h-9 flex items-center justify-center cursor-pointer rounded-lg transition";
+
 
     return (
         <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
@@ -46,7 +53,7 @@ function CommentList({ comments }: Props) {
                             >
                                 <td className="px-4 py-4 text-center">
                                     <p className="text-sm text-gray-700 max-w-xs mx-auto line-clamp-2">
-                                        {item.text}
+                                        {shortenText(item.text, 15)}
                                     </p>
                                 </td>
 
@@ -80,6 +87,7 @@ function CommentList({ comments }: Props) {
                                 <td className="px-4 py-4">
                                     <div className="flex justify-center gap-2">
                                         <button
+                                            onClick={() => { setStatusComment(item) }}
                                             title="تغییر وضعیت"
                                             aria-label="تغییر وضعیت"
                                             className={`${actionButtonClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}
@@ -88,6 +96,7 @@ function CommentList({ comments }: Props) {
                                         </button>
 
                                         <button
+                                            onClick={() => { setDeleteComment(item) }}
                                             title="حذف"
                                             aria-label="حذف"
                                             className={`${actionButtonClass} text-red-600 bg-red-50 hover:bg-red-100`}
@@ -119,6 +128,15 @@ function CommentList({ comments }: Props) {
                     </p>
                 </div>
             )}
+
+            <CommentStatusModal
+                comment={statusComment}
+                onClose={() => { setStatusComment(null) }}
+            />
+            <CommentDeleteModal
+                comment={deleteComment}
+                onClose={() => { setDeleteComment(null) }}
+            />
         </div>
     );
 }
